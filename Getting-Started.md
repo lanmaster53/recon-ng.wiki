@@ -15,6 +15,7 @@
     * `./recon-ng`
 * Use the "-h" switch for information on runtime options.
     * `./recon-ng -h`
+* Read the [Features page](Features) to familiarize yourself with the interface.
 
 ## Dependencies
 

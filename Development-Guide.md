@@ -1,0 +1,384 @@
+Recon-ng makes it easy for even the newest of Python developers to contribute. Each module is a subclass of the Module class, a customized `cmd` interpreter with built-in interfaces for common tasks such as standardizing output, interfacing with the database, making web requests, and managing credentials. Therefore, all the hard work has been done. Building modules is simple and takes little more than a few minutes.
+
+## Contents
+
+* **[Development Notes](#development-notes)**
+* **[Module Template](#module-template)**
+* **[API](#api)**
+    * **[Output](#output)**
+    * **[Database Interface](#database-interface)**
+    * **[Credential Management](#credential-management)**
+    * **[Third Party Services](#third-party-services)**
+    * **[Web Requests](#web-requests)**
+    * **[Mixins](#mixins)**
+
+-----
+
+## Development Notes
+
+### Live Reloading
+
+During module development, developers may need to repeatedly reload modules to test code changes without restarting the framework. The `modules reload` subcommand provides the ability to live reload all modules within the global context, or an individual module within the module context, while maintaining command history and the current context.
+
+### Development Environment
+
+Developers can safely develop new modules alongside installed modules by creating a uniquely named directory underneath the installed modules directory, i.e. "\~/.recon-ng/modules/dev/". Modules added to this directory are loaded into the framework at runtime and listed under a category matching the folder's name, i.e. "Dev". This also makes them available for indexing, which is required when submitting module code to the marketplace repository.
+
+### Marketplace Requirements
+
+Before submitting a new module to the marketplace repository, the module must be indexed using the `index` command. The result of the `index` command must be merged into the "modules.yaml" index file in the same pull request used to merge the module itself into the repository.
+
+When updating a module, the module's `meta` dictionary and index must be updated, in that order, as the index is created from the meta dictionary. In most cases, the only update necessary will be a bump of the `version` value, as the `last_updated` field is dynamically updated by the `index` command. The marketplace relies on the `version` value to notify users when an installed module is out-of-date, so it is imperative that this be done for each update.
+
+## Module Template
+
+```python
+# module required for framework integration
+from recon.core.module import BaseModule
+# mixins for desired functionality
+from recon.mixins.resolver import ResolverMixin
+from recon.mixins.threads import ThreadingMixin
+# module specific imports
+import os
+
+class Module(BaseModule, ResolverMixin, ThreadingMixin):
+
+    # modules are defined and configured by the "meta" class variable
+    # "meta" is a dictionary that contains information about the module, ranging from basic information, to input that affects how the module functions
+    # below is an example "meta" declaration that contains all of the possible definitions
+
+    meta = {
+        'name': 'Hostname Resolver',
+        'author': 'Tim Tomes (@LaNMaSteR53)',
+        'version': 'v0.0.1',
+        'description': 'Resolves IP addresses to hosts and updates the database with the results.',
+        'dependencies': [],
+        'files': [],
+        'required_keys': ['webdns_api', 'webdns_secret'],
+        'comments': (
+            'Note: Nameserver must be in IP form.',
+            '\te.g. 1.2.3.4',
+        ),
+        'query': 'SELECT DISTINCT host FROM hosts WHERE host IS NOT NULL',
+        'options': (
+            ('nameserver', '8.8.8.8', 'yes', 'ip address of a valid nameserver'),
+        ),
+    }
+
+    # "name", "author", "version", and "description" are required entries
+    # "dependencies" is required if the module requires the installation of a third-party library (list of PyPI install names)
+    # "files" is required if the module includes a reference to a data file in the "/data" folder of the marketplace repository
+    # "required_keys" is required if the module leverages an API or builtin functionality that requires a key
+    # "query" is optional and determines the "default" source of input
+    # the "SOURCE" option is only available if "query" is defined
+    # "options" expects a tuple of tuples containing 4 elements:
+    # 1. the name of the option
+    # 2. the default value of the option (strings, integers and boolean values are allowed)
+    # 3. a boolean value (True or False) for whether or not the option is mandatory
+    # 4. a description of the option
+    # "comments" are completely optional
+
+    # optional method
+    def module_pre(self):
+        # override this method to execute code prior to calling the "module_run" method
+        # returned values are passed to the "module_run" method and must be captured in a parameter
+        return value
+
+    # mandatory method
+    # the second parameter is required to capture the result of the "SOURCE" option, which means that it is only required if "query" is defined within "meta"
+    # the third parameter is required if a value is returned from the "module_pre" method
+    def module_run(self, hosts, value):
+        # do something leveraging the api methods discussed below
+        # local option values can be accessed via self.options['name'] or self.options.get('name')
+        # key values can be accessed via self.keys['name'] or self.keys.get('name')
+        # use the "self.workspace" class property to access the workspace location
+        # threading can be used anywhere with the module through the usage of the "self.thread" api call
+        # the "self.thread" api call requires a "module_thread" method which acts as the worker for each item in a queue
+        # "self.thread" takes at least one argument
+        # the first argument must be an iterable that contains all of the items to fill the queue
+        # all other arguments get blindly passed to the "module_thread" method where they can be accessed at the thread level
+        self.thread(hosts, url, headers)
+
+    # optional method
+    # the first received parameter is required to capture an item from the queue
+    # all other parameters passed in to "self.thread" must be accounted for
+    def module_thread(self, host, url, headers):
+        # never catch KeyboardInterrupt exceptions in the "module_thread" method as threads don't see them
+        # do something leveraging the api methods discussed below
+```
+
+## API
+
+### Output
+
+Recon-ng enables the consistent display of output to the user in multiple styles. The following methods can be called anywhere within a module to present a consistent interface to the user.
+
+* Format and display exceptions.
+
+```python
+self.print_exception([line='<string>']):
+```
+
+* Format and display errors.
+
+```python
+self.error('<string>')
+```
+
+* Format and display normal output.
+
+```python
+self.output('<string>')
+```
+
+* Format and display emphasized output.
+
+```python
+self.alert('<string>')
+```
+
+* Format and display output if in verbose mode.
+
+```python
+self.verbose('<string>')
+```
+
+* Format and display output if in debug mode.
+
+```python
+self.debug('<string>')
+```
+
+* Format and display a heading.
+    * _level_ is the style of heading. Currently there are only two style options: 0 and 1.
+
+```python
+self.heading('<string>'[, level=1])
+```
+
+* Build, display, and store an ASCII table of given data.
+    * _tdata_ is the table data as a two dimensional list (list of lists), with each list representing a row of data. Each list must be the same length.
+    * _header_ (optional) is a list containing the header values. By default, tables are displayed without a header row.
+    * _title_ (optional) is the title of the table. By default, tables are displayed without a title.
+
+```python
+self.table(tdata[, header=[]][, title=''])
+```
+
+Examples:
+
+```python
+self.error('This is an error.')
+'[!] This is an error.         # all red'
+
+self.output('This is normal output.')
+'[*] This is normal output.    # blue highlights'
+
+self.alert('This is important output!')
+'[*] This is important output! # green highlights'
+
+self.verbose('This is verbose output.')
+'[*] This is verbose output.   # blue highlights'
+
+self.debug('This is debug output.')
+'[*] This is debug output.     # blue highlights'
+
+self.heading('This is a level 0 heading', 0)
+"""
+-------------------------
+THIS IS A LEVEL 0 HEADING
+-------------------------
+"""
+
+self.heading('This is a level 1 heading')
+"""
+  This Is A Level 1 Heading
+  -------------------------
+"""
+
+self.table(table_data, header=['host', 'ip_address'], title='Hosts')
+"""
+  +-------------------------------------+
+  |                Hosts                |
+  +-------------------------------------+
+  |        host        |   ip_address   |
+  +-------------------------------------+
+  | www.apache.org     | 192.87.106.229 |
+  | www.google.com     | 74.125.225.176 |
+  | www.twitter.com    | 199.59.148.10  |
+  | www.whitehouse.gov | 157.238.74.67  |
+  +-------------------------------------+
+"""
+```
+
+### Database Interface
+
+Interfacing with the database is easy in Recon-ng. There are core database interface methods which allow the addition of records to the default tables in the database. There is also a generic query method for all other queries. In each case, the work of setting up the connection, extracting the results, and closing the connection is done for you.
+
+* Insert a host to the database and return the affected row count.
+    * _host_ is the FQDN of the host as a string.
+    * _ip_address_ (optional) is the IP address of the host as a string.
+    * _region_ (optional) is the city, state or region of where the host is located.
+    * _country_ (optional) is the country of where the host is located.
+    * _latitude_ (optional) is the latitude of where the host is located.
+    * _longitude_ (optional) is the longitude of where the host is located.
+
+```python
+self.insert_hosts(host[, ip_address=None][, region=None][, country=None][, latitude=None][, longitude=None])
+```
+
+The above is one example of a series of methods that exist to insert records to the default tables in the database. The methods are named with the following naming scheme: `self.insert_<table>(<parameters>)`. Table names are available via the `db schema` command. See the source code for each of the methods in the "recon/core/framework.py" module for parameter details.
+
+* Query the database and return the results as a list (SELECT) or affected rowcount if no results are returned (INSERT, DELETE, UPDATE, etc.). A _FrameworkException_ is raised if an error is encountered during the query process.
+    * _query_ is the SQL statement to process.
+    * _values_ (optional) is a tuple of values to use with the query string for parameter substitution (parameterized queries).
+
+```python
+self.query(query[, values=()])
+```
+
+### Credential Management
+
+Some Recon-ng modules require the use of an API key, OAuth Token, etc. To prevent users from having to continually input keys and regenerate tokens, Recon-ng provides methods which assist in storing, managing and accessing these items.
+
+* Fetch a key from the local key store.
+    * _name_ is the unique name for the key. A _FrameworkException_ is raised if no such key exists.
+
+```python
+self.get_key(name)
+```
+
+Note: The `self.keys` object is exposed in the module context for accessing the key values required for normal module operation. The above method is a direct interface to the keystore that permits access to any key in the store, not just those required for the current module. Use of this method is not common.
+
+* Store a key in the local key store.
+    * _name_ is the unique name for the key. If not unique, the existing key will be overwritten.
+    * _value_ is the key string to store.
+
+```python
+self.add_key(name, value)
+```
+
+* Remove a key from the local key store.
+    * _name_ is the unique name for the key.
+
+```python
+self.remove_key(name)
+```
+
+### Third Party Services
+
+Some Recon-ng modules may require the use of popular search engines and social media sites with complex OAuth authentication schemes. Recon-ng provides developers with an easy way to create OAuth tokens for the LinkedIn and Twitter APIs, and interface with the Google, Bing, and Shodan search APIs.
+
+* Return an OAuth token for use with Twitter API requests.
+
+```python
+self.get_twitter_oauth_token()
+```
+
+* Search Twitter using the Twitter API and return a list of the results.
+    * _payload_ is the search string submitted to the search API.
+
+```python
+self.search_twitter_api(payload)
+```
+
+* Search Shodan using the Shodan Search API and return a list of the results.
+    * _query_ is the search string submitted to the search API.
+    * _limit_ (optional) is the maximum number of results pages to return. A value of "0" returns all results.
+
+```python
+self.search_shodan_api(query[, limit=0])
+```
+
+* Search Bing using the Bing Azure Search API and return a list of the results.
+    * _query_ is the search string submitted to the search API.
+    * _limit_ (optional) is the maximum number of results pages to return. A value of "0" returns all results.
+
+```python
+self.search_bing_api(query[, limit=0])
+```
+
+* Search Google using the Google Custom Search Engine (CSE) API and return a list of the results.
+    * _query_ is the search string submitted to the search API.
+    * _limit_ (optional) is the maximum number of results pages to return. A value of "0" returns all results.
+
+```python
+self.search_google_api(query[, limit=0])
+```
+
+### Web Requests
+
+The most important capability of a tool built for web based reconnaissance is the ability to make web requests. Recon-ng relieves the burden of complicated request building logic by providing a custom method for handling web requests.
+
+* Make a web request and return a response object.
+    * _url_ is the base URL of the request.
+    * _method_ (optional) is the method of the request.
+    * _timeout_ (optional) is an integer representing the socket timeout for the request. If not set, the socket timeout defaults to the global option setting.
+    * _payload_ (optional) is a dictionary of name:value pairs to be encoded as request parameters. _payload_ should be used for "GET" and "POST" methods as the request method will encode and build the request as needed for the given _method_.
+    * _headers_ (optional) is a dictionary of name:value pairs to be added as request headers.
+    * _agent_ (optional) is a string which overwrites the global user-agent setting.
+    * _cookiejar_ (optional) is an instance of the CookieJar class to manage cookies between requests.
+    * _auth_ (optional) is a tuple "(username, password)" containing the username and password to use with basic authentication.
+    * _content_ (optional) is a string indicating the content subtype of the POST payload. By default, the standard for a URL encoded POST payload is applied. Currently, only the default and "JSON" subtypes are available. Submitting a content subtype for any method other than a POST request raises a RequestException.
+    * _redirect_ (optional) is a boolean value which determines if redirects are followed.
+
+```python
+self.request(url[, method='GET'][, timeout=None][, payload={}][, headers={}][, agent=None][, cookiejar={}][, auth=()][, content=''][, redirect=True])
+```
+
+The above method wraps the official Python Requests [`request`](https://3.python-requests.org/api/#requests.request) object and applies all of the framework configuration options for web requests (timeout, user-agent, proxy, etc.). The resulting response object after a successful request is an official Python Requests [`response`](https://3.python-requests.org/api/#requests.Response) object, which provides easy access to all of the information required for further action.
+
+* Build and return a Cookie object for use with a CookieJar object.
+    * _name_ is the name of the cookie.
+    * _value_ is the value of the cookie.
+    * _domain_ is the domain to which the the cookie is bound.
+    * _path_ (optional) is the path within the domain to which the cookie is bound.
+
+```python
+self.make_cookie(name, value, domain[, path='/'])
+```
+
+### Mixins
+
+Recon-ng offers class mixins to provide advanced functionality that would otherwise require additional depencencies and/or complex configuration.
+
+Some web content is just too difficult to parse as a string. Therefore, Recon-ng includes the Mechanize python library to provide access to a powerful web content parsing engine.
+
+* Build and return a mechanize browser object configured with the framework's global options.
+
+```python
+from recon.mixins.browser import BrowserMixin
+...
+class Module(BaseModule, BrowserMixin):
+...
+br = self.get_browser()
+```
+
+* Build and return a dnspython default resolver object configured with the framework's global options.
+
+```python
+from recon.mixins.resolver import ResolverMixin
+...
+class Module(BaseModule, ResolverMixin):
+...
+br = self.get_resolver()
+```
+
+Threading connections to internet resources drastically decreases time wasted due to network latency. Recon-ng speeds things up by providing developers with the ability to introduce threading into their modules.
+
+* Execute module functionality within threads.
+
+```python
+from recon.mixins.threads import ThreadingMixin
+...
+class Module(BaseModule, ThreadingMixin):
+...
+    def module_run(self, elements):
+        var1 = something
+        var2 = something_else
+        self.thread(elements, var1, var2)
+
+    # worker function
+    def module_thread(self, element, var1, var2):
+        ...
+```

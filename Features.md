@@ -1,24 +1,99 @@
 Below are a few helpful nuggets for getting started with the Recon-ng framework. While not all features are covered, the following notes will help make sense of a few of the frameworks more helpful and complex features.
 
+## Contents
+
+* **[Interactive Help](#interactive-help)**
+* **[Command Completion](#command-completion)**
+* **[Database Interaction](#database-interaction)**
+* **[Shell Commands](#shell-commands)**
+* **[Spooling Activity](#spooling-activity)**
+* **[Recording Commands](#recording-commands)**
+* **[Configuration Persistence](#configuration-persistence)**
+* **[Global Options](#global-options)**
+* **[Workspaces](#workspaces)**
+* **[Module Marketplace](#module-marketplace)**
+* **[Module Searching](#module-searching)**
+* **[Smart Loading](#smart-loading)**
+* **[Database Snapshots](#database-snapshots)**
+* **[Restricted Context](#restricted-context)**
+* **[Module Details](#module-details)**
+* **[Data Sources](#data-sources)**
+* **[Third Party Modules](#third-party-modules)**
+* **[Methodology Driven](#methodology-driven)**
+* **[Automation](#automation)**
+* **[Analytics](#analytics)**
+
+-----
+
+## Interactive Help
+
+All commands and subcommands within the framework include interactive help documentation. For root commands, typing `help <command>` will provide this documentation, which includes documentation for invoking subcommands. For subcommands, providing the wrong input will prompt the framework to display specific subcommand level documentation. Use this interactive help documentation to learn the commands of the framework, what they do, and how to invoke them.
+
 ## Command Completion
 
 The entire framework is equipped with command completion. Whether exploring standard commands, or passing parameters to commands, tap the "tab" key several times to be presented with all of the available options for that command or parameter.
 
+## Database Interaction
+
+The `db` command provides an interface for the underlying database through several subcommands. The `db query` subcommand assists in managing and understanding the data stored in the database. Users are expected to know and understand Structured Query Language (SQL) in order to interact with the database via the `db query` command. The `db schema` command provides a graphical representation of the database schema to assist in building SQL queries. The `db schema` command creates the graphical representation dynamically, so as the schema of the database changes, so will the result of the command.
+
+Every piece of information stored in the Recon-ng database is a potential input "seed" from which new information can be harvested. The `db insert` subcommand allows users to add initial records to the database which will become input for modules. Modules take the seed data, transform it into other data types, and store the data in the database as potential input for other modules. Database records can also be deleted using the `db delete` subcommand.
+
+## Shell Commands
+
+The `shell` command and `!` alias give users the ability to run system commands on the local machine from within the framework. Using this method to run shell commands allows the framework to store the output if spooling is enabled.
+
+## Spooling Activity
+
+A recorded session of all activity is essential for many penetration testers, but built-in OS tools like "tee" and "script" break needed functionality, like tab completion, and muck with output formatting. To solve this dilemma, the framework is equipped with the ability to spool all activity to a file for safe keeping. The `spool` command gives users the ability to start and stop spooling, or check the current spooling status. The destination file for the spooled data is set as a parameter of the `spool start` command, `spool start <filename>`. Use `help spool` for more information on the `spool` command.
+
+## Recording Commands
+
+Automating the framework using resource files is a powerful capability. To make it easy to create resource files, the framework is equipped with the ability to record commands. The `record` command gives users the ability to start and stop command recording, or check the current recording status. The destination file for the recorded commands is set as a parameter of the `record start` command, `record start <filename>`. Use `help record` for more information on the `record` command.
+
+## Configuration Persistence
+
+The modular nature of the framework requires frequently switching between modules and setting options unique to each one. It would be cumbersome to repeatedly set module options as information flows through the framework. Therefore, option values for all contexts within the framework are stored locally per workspace and loaded dynamically each time the context is loaded. This provides persistence to the configuration of the framework between sessions.
+
+## Global Options
+
+Pay attention to the global options, as they have changed over time and have a large impact on the performance of the framework. Many of the online tutorials regarding Recon-ng are outdated and misrepresent the purpose of global options as they stand now. Global options are the options that are available at the global context of the framework and have a global effect on how the framework operates. Global options such as "VERBOSITY" and "PROXY" drastically change how the modules present feedback and make web requests. Explore and understand the global options before diving into the modules.
+
+## Workspaces
+
+Workspaces help users to conduct multiple simultaneous engagements without having to repeatedly configure global options or databases. All of the information for each workspace is stored in its own directory underneath the "\~/.recon-ng/workspaces/" folder. Each workspace consists of its own instance of the Recon-ng database, a configuration file for the storage of configuration options, reports from reporting modules, and any loot that is gathered from other modules. To create a new workspace, use the `workspaces` command, `workspaces add <name>`. Loading an existing workspace is just as easy, `workspaces select <name>`. To view a list of available workspaces, see the `workspaces list` command. To delete a workspace, use the `workspaces delete` command, `workspaces delete <name>`. Workspaces can also be created or loaded at runtime by invoking the `-w <workspace>` argument when executing Recon-ng, `./recon-ng -w practisec`.
+
 ## Module Marketplace
 
-The framework itself does not include any modules by default. Modules must be installed from the Module Marketplace. The `marketplace` command provides this capability as well as the ability to search, analyze, and remove modules. When searching for modules using the `marketplace list` subcommand, it is important to take note of any modules that require dependencies. Use the `marketplace info <module>` subcommand to get a list of the dependencies, as these will need to be installed manually prior to the module functioning properly. Installing a module before its dependencies have been met will result in error messages when loading, and the module being placed in "disabled" status.
+The framework itself does not include any modules by default. Modules must be installed from the Module Marketplace. The `marketplace` command provides this capability as well as the ability to search, analyze, and remove modules. When searching for modules using the `marketplace list` subcommand, it is important to take note of any modules that require dependencies or credentials as noted by astrisks in the `D` and `K` columns of the output. Use the `marketplace info <module>` subcommand to get a list of the required dependencies and/or credentials, as these will need to be installed and/or added manually prior to the module functioning properly. Installing a module before its dependencies have been met will result in error messages when loading, and the module being placed in "disabled" status. Loading a module before its credentials have been added will also result in a warning message about the key being missing, but the module will not be placed in "disabled" status and will likely fail at runtime due to the inablity to authenitcate properly to the resource.
 
-## Third Party Modules
+## Module Searching
 
-Users will likely create and share custom modules that are not merged into the module marketplace. In order to allow for the use of these modules without interfering with installed modules, the framework allows for the use of a custom module tree placed in the user's "home" directory. In order to leverage this feature, create a directory underneath the ".recon-ng" installed modules directory ("\~/.recon-ng/modules/"), i.e. "\~/.recon-ng/modules/custom/". Custom modules that are added to this directory are loaded into the framework at runtime and listed under a category matching the folder's name.
+The `marketplace list` and `modules list` subcommands provide the capability to search the names of all available/installed modules and present the matches to the user. The `list` subcommand can be very helpful in determining what to do next with the information that has been harvested, or identifying what is required to get the desired information. The "recon" branch of the module tree follows the following path structure: `recon/<input table>-<output table>/<module>`. This provides simplicity in determining what module is available for the action the user wants to take next. To see all of the modules which accept a domain as input, provide the input table name "domains" followed by a dash: `<marketplace|modules> list domains-`. To see all of the modules which result in harvested hosts, provide the output table name "hosts" preceded by a dash: `<marketplace|modules> list -hosts`.
 
 ## Smart Loading
 
 Even with command completion, module loading can be cumbersome because of the directory structure of the module tree. To make module loading easier, the framework is equipped with a smart loading feature. This feature allows modules to be loaded by referring to a keyword unique to the desired module's name. For instance, `modules load namechk` will load the "recon/contacts-contacts/namechk" module without requiring the full path since it is the only module containing the string "namechk". Attempting to smart load with a string that exists in more than one module name will result in a list of all possible modules for the given keyword. For example, there are many modules whose names contain the string "pwned". Therefore, the command `modules load pwned` would not load a module, but return a list of possible modules for the user to reference by full module name.
 
-## Persistent Configuration
+## Database Snapshots
 
-The modular nature of the framework requires frequently switching between modules and setting options unique to each one. It would be cumbersome to repeatedly set module options as information flows through the framework. Therefore, option values for all contexts within the framework are stored locally per workspace and loaded dynamically each time the context is loaded. This provides persistence to the configuration of the framework between sessions.
+Backing up data at important points during the reconnaissance process helps to prevent the loss or corruption of data due to unexpected resource behavior. The `snapshots` command gives users the ability to backup and restore snapshots of the database. Use `help snapshots` for more information on the `snapshots` command.
+
+## Restricted Context
+
+After loading a module, the context of the framework changes, and a new set of commands and options are available. These commands and options are unique to the module. Use the `help` and `show` commands to gain familiarity with the framework and available commands and options at the global and module contexts.
+
+## Module Details
+
+The `show info` and `show source` subcommands are particularly helpful ways to discover the capabilities of the framework. The `show info` command will return detailed information about the loaded module, and the `show source` command will display its source code. Spend some time exploring modules with the `show info` and `show source` commands to get a sense for how information flows through the framework.
+
+## Data Sources
+
+Each module has a "SOURCE" option which determines the seed data (module input). The "SOURCE" option provides flexibility in what the user can provide to modules as input. The "SOURCE" option allows users to select "default" (seed data from the database as determined by the module developer), a single entry as a string, a path to a file, or a custom SQL query. The framework will detect the source and provide it as input to the module. The `show inputs` command will list all of the expected inputs for the current configuration. Use the `show inputs` command to ensure the "SOURCE" option configuration is providing the expected inputs. Changing the "SOURCE" option of a module does not affect how the module handles the resulting information.
+
+## Third Party Modules
+
+Users will likely create and share custom modules that are not merged into the module marketplace. In order to allow for the use of these modules without interfering with installed modules, create a uniquely named directory underneath the installed modules directory, i.e. "\~/.recon-ng/modules/custom/". Modules added to this directory are loaded into the framework at runtime and listed under a category matching the folder's name, i.e. "Custom".
 
 ## Methodology Driven
 
