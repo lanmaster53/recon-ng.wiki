@@ -1,4 +1,4 @@
-Recon-ng makes it easy for even the newest of Python developers to contribute. Each module is a subclass of the Module class, a customized `cmd` interpreter with built-in interfaces for common tasks such as standardizing output, interfacing with the database, making web requests, and managing credentials. Therefore, all the hard work has been done. Building modules is simple and takes little more than a few minutes.
+Recon-ng makes it easy for even the newest of Python developers to contribute. Each module is a subclass of the Module class, a customized `cmd` interpreter with built-in interfaces for common tasks such as standardizing output, interfacing with the database, making web requests, and managing third party resource credentials. Therefore, all the hard work has been done. Building modules is simple and takes little more than a few minutes.
 
 ## Contents
 
@@ -8,7 +8,6 @@ Recon-ng makes it easy for even the newest of Python developers to contribute. E
     * **[Output](#output)**
     * **[Database Interface](#database-interface)**
     * **[Credential Management](#credential-management)**
-    * **[Third Party Services](#third-party-services)**
     * **[Web Requests](#web-requests)**
     * **[Mixins](#mixins)**
 
@@ -18,11 +17,11 @@ Recon-ng makes it easy for even the newest of Python developers to contribute. E
 
 ### Live Reloading
 
-During module development, developers may need to repeatedly reload modules to test code changes without restarting the framework. The `modules reload` subcommand provides the ability to live reload all modules within the global context, or an individual module within the module context, while maintaining command history and the current context.
+During module development, developers may need to repeatedly reload modules to test code changes without restarting the framework. The `modules reload` subcommand within the global context reloads all modules, and the `reload` command within the module context reloads the current module, all while maintaining command history and the current context.
 
 ### Development Environment
 
-Developers can safely develop new modules alongside installed modules by creating a uniquely named directory underneath the installed modules directory, i.e. "\~/.recon-ng/modules/dev/". Modules added to this directory are loaded into the framework at runtime and listed under a category matching the folder's name, i.e. "Dev". This also makes them available for indexing, which is required when submitting module code to the marketplace repository.
+Developers can safely develop new modules alongside installed modules by creating a uniquely named directory underneath the installed modules directory, i.e. "\~/.recon-ng/modules/new/". Modules added to this directory are loaded into the framework at runtime and listed under a category matching the folder's name, i.e. "New". This also makes them available for indexing, which is required when submitting module code to the marketplace repository.
 
 ### Marketplace Requirements
 
@@ -66,7 +65,7 @@ class Module(BaseModule, ResolverMixin, ThreadingMixin):
     }
 
     # "name", "author", "version", and "description" are required entries
-    # "dependencies" is required if the module requires the installation of a third-party library (list of PyPI install names)
+    # "dependencies" is required if the module requires the installation of a third party library (list of PyPI install names)
     # "files" is required if the module includes a reference to a data file in the "/data" folder of the marketplace repository
     # "required_keys" is required if the module leverages an API or builtin functionality that requires a key
     # "query" is optional and determines the "default" source of input
@@ -113,57 +112,57 @@ class Module(BaseModule, ResolverMixin, ThreadingMixin):
 
 Recon-ng enables the consistent display of output to the user in multiple styles. The following methods can be called anywhere within a module to present a consistent interface to the user.
 
-* Format and display exceptions.
-
 ```python
 self.print_exception([line='<string>']):
 ```
 
-* Format and display errors.
+* Format and display exceptions.
 
 ```python
 self.error('<string>')
 ```
 
-* Format and display normal output.
+* Format and display errors.
 
 ```python
 self.output('<string>')
 ```
 
-* Format and display emphasized output.
+* Format and display normal output.
 
 ```python
 self.alert('<string>')
 ```
 
-* Format and display output if in verbose mode.
+* Format and display emphasized output.
 
 ```python
 self.verbose('<string>')
 ```
 
-* Format and display output if in debug mode.
+* Format and display output if in verbose mode.
 
 ```python
 self.debug('<string>')
+```
+
+* Format and display output if in debug mode.
+
+```python
+self.heading('<string>'[, level=1])
 ```
 
 * Format and display a heading.
     * _level_ is the style of heading. Currently there are only two style options: 0 and 1.
 
 ```python
-self.heading('<string>'[, level=1])
+self.table(tdata[, header=[]][, title=''])
 ```
 
 * Build, display, and store an ASCII table of given data.
     * _tdata_ is the table data as a two dimensional list (list of lists), with each list representing a row of data. Each list must be the same length.
     * _header_ (optional) is a list containing the header values. By default, tables are displayed without a header row.
     * _title_ (optional) is the title of the table. By default, tables are displayed without a title.
-
-```python
-self.table(tdata[, header=[]][, title=''])
-```
 
 Examples:
 
@@ -215,6 +214,10 @@ self.table(table_data, header=['host', 'ip_address'], title='Hosts')
 
 Interfacing with the database is easy in Recon-ng. There are core database interface methods which allow the addition of records to the default tables in the database. There is also a generic query method for all other queries. In each case, the work of setting up the connection, extracting the results, and closing the connection is done for you.
 
+```python
+self.insert_hosts(host[, ip_address=None][, region=None][, country=None][, latitude=None][, longitude=None])
+```
+
 * Insert a host to the database and return the affected row count.
     * _host_ is the FQDN of the host as a string.
     * _ip_address_ (optional) is the IP address of the host as a string.
@@ -223,110 +226,53 @@ Interfacing with the database is easy in Recon-ng. There are core database inter
     * _latitude_ (optional) is the latitude of where the host is located.
     * _longitude_ (optional) is the longitude of where the host is located.
 
-```python
-self.insert_hosts(host[, ip_address=None][, region=None][, country=None][, latitude=None][, longitude=None])
-```
-
 The above is one example of a series of methods that exist to insert records to the default tables in the database. The methods are named with the following naming scheme: `self.insert_<table>(<parameters>)`. Table names are available via the `db schema` command. See the source code for each of the methods in the "recon/core/framework.py" module for parameter details.
-
-* Query the database and return the results as a list (SELECT) or affected rowcount if no results are returned (INSERT, DELETE, UPDATE, etc.). A _FrameworkException_ is raised if an error is encountered during the query process.
-    * _query_ is the SQL statement to process.
-    * _values_ (optional) is a tuple of values to use with the query string for parameter substitution (parameterized queries).
 
 ```python
 self.query(query[, values=()])
 ```
 
+* Query the database and return the results as a list (SELECT) or affected rowcount if no results are returned (INSERT, DELETE, UPDATE, etc.). A _FrameworkException_ is raised if an error is encountered during the query process.
+    * _query_ is the SQL statement to process.
+    * _values_ (optional) is a tuple of values to use with the query string for parameter substitution (parameterized queries).
+
 ### Credential Management
 
 Some Recon-ng modules require the use of an API key, OAuth Token, etc. To prevent users from having to continually input keys and regenerate tokens, Recon-ng provides methods which assist in storing, managing and accessing these items.
 
-* Fetch a key from the local key store.
-    * _name_ is the unique name for the key. A _FrameworkException_ is raised if no such key exists.
+The `self.keys` object is exposed in the module context for accessing the values of the keys defined in the `required_keys` item of the `meta` dictionary. Normally, this should be all that is needed. However, in rare cases developers may need interact with the keystore at a deeper level. The below methods are direct interfaces to the keystore for getting, adding and removing any key, not only those defined for a specific module. Use of these methods is not common.
 
 ```python
 self.get_key(name)
 ```
 
-Note: The `self.keys` object is exposed in the module context for accessing the key values required for normal module operation. The above method is a direct interface to the keystore that permits access to any key in the store, not just those required for the current module. Use of this method is not common.
+* Fetch a key from the local key store.
+    * _name_ is the unique name for the key. A _FrameworkException_ is raised if no such key exists.
+
+```python
+self.add_key(name, value)
+```
 
 * Store a key in the local key store.
     * _name_ is the unique name for the key. If not unique, the existing key will be overwritten.
     * _value_ is the key string to store.
 
 ```python
-self.add_key(name, value)
+self.remove_key(name)
 ```
 
 * Remove a key from the local key store.
     * _name_ is the unique name for the key.
 
-```python
-self.remove_key(name)
-```
-
-### Third Party Services
-
-Some Recon-ng modules may require the use of popular search engines and social media sites with complex OAuth authentication schemes. Recon-ng provides developers with an easy way to create OAuth tokens for the LinkedIn and Twitter APIs, and interface with the Google, Bing, and Shodan search APIs.
-
-* Return an OAuth token for use with Twitter API requests.
-
-```python
-self.get_twitter_oauth_token()
-```
-
-* Search Twitter using the Twitter API and return a list of the results.
-    * _payload_ is the search string submitted to the search API.
-
-```python
-self.search_twitter_api(payload)
-```
-
-* Search Shodan using the Shodan Search API and return a list of the results.
-    * _query_ is the search string submitted to the search API.
-    * _limit_ (optional) is the maximum number of results pages to return. A value of "0" returns all results.
-
-```python
-self.search_shodan_api(query[, limit=0])
-```
-
-* Search Bing using the Bing Azure Search API and return a list of the results.
-    * _query_ is the search string submitted to the search API.
-    * _limit_ (optional) is the maximum number of results pages to return. A value of "0" returns all results.
-
-```python
-self.search_bing_api(query[, limit=0])
-```
-
-* Search Google using the Google Custom Search Engine (CSE) API and return a list of the results.
-    * _query_ is the search string submitted to the search API.
-    * _limit_ (optional) is the maximum number of results pages to return. A value of "0" returns all results.
-
-```python
-self.search_google_api(query[, limit=0])
-```
-
 ### Web Requests
 
-The most important capability of a tool built for web based reconnaissance is the ability to make web requests. Recon-ng relieves the burden of complicated request building logic by providing a custom method for handling web requests.
+The most important capability of a tool built for web based reconnaissance is the ability to make web requests. Recon-ng relieves the burden of complicated request building logic by providing an interface for the most intuitive web request library available, [Requests III: HTTP for Humans](https://3.python-requests.org). The provided interface seamlessly applies all of the request configuration options built into the framework (timeout, user-agent, proxy, etc.). All of this is handled under the hood using the `self.request` helper method, which shares the same API as the `requests.request` method found [here](https://3.python-requests.org/api/#requests.request)
 
-* Make a web request and return a response object.
-    * _url_ is the base URL of the request.
-    * _method_ (optional) is the method of the request.
-    * _timeout_ (optional) is an integer representing the socket timeout for the request. If not set, the socket timeout defaults to the global option setting.
-    * _payload_ (optional) is a dictionary of name:value pairs to be encoded as request parameters. _payload_ should be used for "GET" and "POST" methods as the request method will encode and build the request as needed for the given _method_.
-    * _headers_ (optional) is a dictionary of name:value pairs to be added as request headers.
-    * _agent_ (optional) is a string which overwrites the global user-agent setting.
-    * _cookiejar_ (optional) is an instance of the CookieJar class to manage cookies between requests.
-    * _auth_ (optional) is a tuple "(username, password)" containing the username and password to use with basic authentication.
-    * _content_ (optional) is a string indicating the content subtype of the POST payload. By default, the standard for a URL encoded POST payload is applied. Currently, only the default and "JSON" subtypes are available. Submitting a content subtype for any method other than a POST request raises a RequestException.
-    * _redirect_ (optional) is a boolean value which determines if redirects are followed.
+The resulting response object after a successful request is an official Python Requests [`response` object](https://3.python-requests.org/api/#requests.Response), which provides easy access to all of the information required for further action.
 
 ```python
-self.request(url[, method='GET'][, timeout=None][, payload={}][, headers={}][, agent=None][, cookiejar={}][, auth=()][, content=''][, redirect=True])
+self.make_cookie(name, value, domain[, path='/'])
 ```
-
-The above method wraps the official Python Requests [`request`](https://3.python-requests.org/api/#requests.request) object and applies all of the framework configuration options for web requests (timeout, user-agent, proxy, etc.). The resulting response object after a successful request is an official Python Requests [`response`](https://3.python-requests.org/api/#requests.Response) object, which provides easy access to all of the information required for further action.
 
 * Build and return a Cookie object for use with a CookieJar object.
     * _name_ is the name of the cookie.
@@ -334,17 +280,11 @@ The above method wraps the official Python Requests [`request`](https://3.python
     * _domain_ is the domain to which the the cookie is bound.
     * _path_ (optional) is the path within the domain to which the cookie is bound.
 
-```python
-self.make_cookie(name, value, domain[, path='/'])
-```
-
 ### Mixins
 
-Recon-ng offers class mixins to provide advanced functionality that would otherwise require additional depencencies and/or complex configuration.
+Recon-ng offers class mixins to provide advanced functionality that would otherwise require additional dependencies and/or complex configuration.
 
 Some web content is just too difficult to parse as a string. Therefore, Recon-ng includes the Mechanize python library to provide access to a powerful web content parsing engine.
-
-* Build and return a mechanize browser object configured with the framework's global options.
 
 ```python
 from recon.mixins.browser import BrowserMixin
@@ -354,7 +294,7 @@ class Module(BaseModule, BrowserMixin):
 br = self.get_browser()
 ```
 
-* Build and return a dnspython default resolver object configured with the framework's global options.
+* Build and return a mechanize browser object configured with the framework's global options.
 
 ```python
 from recon.mixins.resolver import ResolverMixin
@@ -364,9 +304,9 @@ class Module(BaseModule, ResolverMixin):
 br = self.get_resolver()
 ```
 
-Threading connections to internet resources drastically decreases time wasted due to network latency. Recon-ng speeds things up by providing developers with the ability to introduce threading into their modules.
+* Build and return a dnspython default resolver object configured with the framework's global options.
 
-* Execute module functionality within threads.
+Threading connections to internet resources drastically decreases time wasted due to network latency. Recon-ng speeds things up by providing developers with the ability to introduce threading into their modules.
 
 ```python
 from recon.mixins.threads import ThreadingMixin
@@ -382,3 +322,88 @@ class Module(BaseModule, ThreadingMixin):
     def module_thread(self, element, var1, var2):
         ...
 ```
+
+* Execute module functionality within threads.
+
+Some Recon-ng modules may require the use of popular search engines and social media resources with complex authentication schemes. Recon-ng provides developers with an easy way to create OAuth tokens and interact with popular APIs for resources like Twitter, Google, Bing, Shodan and Github.
+
+```python
+from recon.mixins.twitter import TwitterMixin
+...
+class Module(BaseModule, TwitterMixin):
+...
+self.get_twitter_oauth_token()
+```
+
+* Return an OAuth token for use with Twitter API requests.
+
+```python
+from recon.mixins.twitter import TwitterMixin
+...
+class Module(BaseModule, TwitterMixin):
+...
+self.search_twitter_api(payload)
+```
+
+* Search Twitter using the Twitter API and return a list of the results.
+    * _payload_ is the search string submitted to the search API.
+
+```python
+from recon.mixins.search import ShodanAPIMixin
+...
+class Module(BaseModule, ShodanAPIMixin):
+...
+self.search_shodan_api(query[, limit=0])
+```
+
+* Search Shodan using the Shodan Search API and return a list of the results.
+    * _query_ is the search string submitted to the search API.
+    * _limit_ (optional) is the maximum number of results pages to return. A value of "0" returns all results.
+
+```python
+from recon.mixins.search import BingAPIMixin
+...
+class Module(BaseModule, BingAPIMixin):
+...
+self.search_bing_api(query[, limit=0])
+```
+
+* Search Bing using the Bing Azure Search API and return a list of the results.
+    * _query_ is the search string submitted to the search API.
+    * _limit_ (optional) is the maximum number of results pages to return. A value of "0" returns all results.
+
+```python
+from recon.mixins.search import GoogleAPIMixin
+...
+class Module(BaseModule, GoogleAPIMixin):
+...
+self.search_google_api(query[, limit=0])
+```
+
+* Search Google using the Google Custom Search Engine (CSE) API and return a list of the results.
+    * _query_ is the search string submitted to the search API.
+    * _limit_ (optional) is the maximum number of results pages to return. A value of "0" returns all results.
+
+```python
+from recon.mixins.github import GithubMixin
+...
+class Module(BaseModule, GithubMixin):
+...
+self.query_github_api(endpoint[, payload, options])
+```
+
+* Query the Github API and return a list of results.
+    * _endpoint_ is the API endpoint to query.
+    * _payload_ (optional) is a dictionary representing the expected payload for the chosen endpoint.
+    * _options_ (optional) is a dictionary of options available for the chosen endpoint.
+
+```python
+from recon.mixins.github import GithubMixin
+...
+class Module(BaseModule, GithubMixin):
+...
+self.search_github_api(query):
+```
+
+* Query the Github API Search endpoint and return a list of results.
+    * _query_ is the search string submitted to the search API.
