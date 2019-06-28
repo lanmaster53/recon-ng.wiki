@@ -46,7 +46,7 @@ Keys used by the framework are stored in an independent SQLite3 database at "\~/
 
 ### Prerequisites
 
-Recon-ng requires Python 3. The below installation instructions for source installation also uses the Python package manager, PiPI (`pip`). I encourage those installing from source to use Virtualenv (`virtualenv`) to create separate instances of the Python environment to prevent making a mess of the system installation.
+Recon-ng requires Python 3.6+. The below installation instructions for source installation also uses the Python package manager, PiPI (`pip`). I encourage those installing from source to use Virtualenv (`virtualenv`) to create separate instances of the Python environment to prevent making a mess of the system installation.
 
 ### Dependencies
 
