@@ -29,6 +29,13 @@ Before submitting a new module to the marketplace repository, the module must be
 
 When updating a module, the module's `meta` dictionary and index must be updated, in that order, as the index is created from the meta dictionary. In most cases, the only update necessary will be a bump of the `version` value, as the `last_updated` field is dynamically updated by the `index` command. The marketplace relies on the `version` value to notify users when an installed module is out-of-date, so it is imperative that this be done for each update.
 
+Modules must be PEP8 compliant. A code checker such as pycodestyle can be used to analyze the Python code and respond on the modules PEP8 compliance. The checker should identify any changes that need to be made prior to submitting a pull request. It is imperative that the module be tested after making these changes to ensure that the style changes do not impact the functionality of the module. Below is a quick example of how to install and run pycodestyle (formerly pep8), a popular PEP8 code checker.
+
+```
+$ pip install pycodestyle
+$ pycodestyle --show-source --show-pep8 /path/to/module.py
+```
+
 ## Module Template
 
 ```python
@@ -48,8 +55,8 @@ class Module(BaseModule, ResolverMixin, ThreadingMixin):
 
     meta = {
         'name': 'Hostname Resolver',
-        'author': 'Tim Tomes (@LaNMaSteR53)',
-        'version': 'v0.0.1',
+        'author': 'Tim Tomes (@lanmaster53)',
+        'version': '1.0',
         'description': 'Resolves IP addresses to hosts and updates the database with the results.',
         'dependencies': [],
         'files': [],
