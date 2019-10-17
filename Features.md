@@ -21,6 +21,7 @@ Below are a few helpful nuggets for getting started with the Recon-ng framework.
 * **[Third Party Modules](#third-party-modules)**
 * **[Methodology Driven](#methodology-driven)**
 * **[Automation](#automation)**
+* **[Analysis and Reporting](#analysis-and-reporting)**
 * **[Analytics](#analytics)**
 
 -----
@@ -61,11 +62,13 @@ Pay attention to the global options, as they have changed over time and have a l
 
 ## Workspaces
 
-Workspaces help users to conduct multiple simultaneous engagements without having to repeatedly configure global options or databases. All of the information for each workspace is stored in its own directory underneath the "\~/.recon-ng/workspaces/" folder. Each workspace consists of its own instance of the Recon-ng database, a configuration file for the storage of configuration options, reports from reporting modules, and any loot that is gathered from other modules. To create a new workspace, use the `workspaces` command, `workspaces create <name>`. Loading an existing workspace is just as easy, `workspaces select <name>`. To view a list of available workspaces, see the `workspaces list` command. To delete a workspace, use the `workspaces delete` command, `workspaces delete <name>`. Workspaces can also be created or loaded at runtime by invoking the `-w <workspace>` argument when executing Recon-ng, `./recon-ng -w practisec`.
+Workspaces help users to conduct multiple simultaneous engagements without having to repeatedly configure global options or databases. All of the information for each workspace is stored in its own directory underneath the "\~/.recon-ng/workspaces/" folder. Each workspace consists of its own instance of the Recon-ng database, a configuration file for the storage of configuration options, reports from reporting modules, and any loot that is gathered from other modules. To create a new workspace, use the `workspaces` command, `workspaces create <name>`. Loading an existing workspace is just as easy, `workspaces load <name>`. To view a list of available workspaces, see the `workspaces list` command. To remove a workspace, use the `workspaces remove` command, `workspaces remove <name>`. Workspaces can also be created or loaded at runtime by invoking the `-w <workspace>` argument when executing Recon-ng, `./recon-ng -w practisec`.
 
 ## Module Marketplace
 
-The framework itself does not include any modules by default. Modules must be installed from the Module Marketplace. The `marketplace` command provides this capability as well as the ability to search, analyze, and remove modules. When searching for modules using the `marketplace search` subcommand, it is important to take note of any modules that require dependencies or third party resource credentials as noted by astrisks in the `D` and `K` columns of the output. Use the `marketplace info <module>` subcommand to get a list of the required dependencies and/or credentials, as these will need to be installed and/or added manually prior to the module functioning properly. Installing a module before its dependencies have been met will result in error messages when loading, and the module being placed in "disabled" status. Loading a module before its credentials have been added will also result in a warning message about the key being missing, but the module will not be placed in "disabled" status and will likely fail at runtime due to the inablity to authenitcate properly to the resource.
+The `marketplace` command provides the ability to search, analyze, install, and remove modules. When searching for modules using the `marketplace search` subcommand, it is important to take note of any modules that require dependencies or third party resource credentials as noted by asterisks in the `D` and `K` columns of the output. Use the `marketplace info <module>` subcommand to get a list of the required dependencies and/or credentials, as these will need to be installed and/or added manually prior to the module functioning properly. Installing a module before its dependencies have been met will result in error messages when loading, and the module being placed in "disabled" status. Loading a module before its credentials have been added will also result in a warning message about the key being missing, but the module will not be placed in "disabled" status and will likely fail at runtime due to the inability to authenticate properly to the resource.
+
+The framework itself does not include any modules by default. Modules must be installed from the Module Marketplace. Use the `marketplace install <module>` subcommand to install a module, or the `marketplace install all` subcommand to install all modules. Caution, while installing all modules replicates the original state of older versions of Recon-ng, the framework will present the errors mentioned above for every module that is not fully configured, just like the older versions did. Picking and choosing which modules to install and configure is the beauty of the new Module Marketplace.
 
 ## Module Searching
 
@@ -104,6 +107,10 @@ Modules are organized to facilitate the flow of a penetration test, and there ar
 The entire framework is scriptable through the use of a resource file. A resource file is a plain text file containing a list of commands for the framework. By referencing the resource file when executing Recon-ng, `./recon-ng -r <filename>`, or issuing the `script execute` subcommand within the framework, `script execute <filename>`, the framework will read in the list of commands from the file and feed them to the command interpreter, in sequence. The resource file does not have to end by exiting the framework. The framework will automatically detect the end of the resource file and hand stdin back over to the terminal session for user input. The script is complete when the framework prompt looks like this: `recon-ng > EOF`.
 
 If external shell scripting is preferred, the framework includes a tool called `recon-cli` which makes all of the functionality of the Recon-ng framework accessible from the command line. Use `./recon-cli -h` for information on runtime options.
+
+## Analysis and Reporting
+
+Probably the least known feature of Recon-ng is Recon-web. Recon-web is a web interface for analyzing and visualizing the data stored in the Recon-ng database, and exporting customizable data sets in various formats. Recon-web is invoked by running `./recon-web` in the Recon-ng root directory. All of the functionality that exists in Recon-ng's reporting modules is available in Recon-web. Reporting modules should be considered deprecated and may eventually be completely phased out in favor of Recon-web.
 
 ## Analytics
 
