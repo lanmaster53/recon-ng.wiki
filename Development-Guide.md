@@ -4,7 +4,8 @@ Recon-ng makes it easy for even the newest of Python developers to contribute. E
 
 * **[Development Notes](#development-notes)**
 * **[Module Template](#module-template)**
-* **[API](#api)**
+* **[Web API](#web-api)**
+* **[Framework API](#framework-api)**
     * **[Output](#output)**
     * **[Database Interface](#database-interface)**
     * **[Credential Management](#credential-management)**
@@ -113,7 +114,11 @@ class Module(BaseModule, ResolverMixin, ThreadingMixin):
         # do something leveraging the api methods discussed below
 ```
 
-## API
+## Web API
+
+Recon-web exposes a web API for Recon-ng. After launching Recon-web, visit http://127.0.0.1:5000/api/ to access the API's documentation.
+
+## Framework API
 
 ### Output
 

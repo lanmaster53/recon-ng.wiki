@@ -8,6 +8,7 @@
     * **[Dependencies](#dependencies)**
     * **[Installing on Kali Linux](#installing-on-kali-linux)**
     * **[Installing from Source](#installing-from-source)**
+    * **[Using Docker](#using-docker)**
 * **[Help](#help)**
 
 -----
@@ -54,24 +55,59 @@ All 3rd party dependencies must be installed prior to use. The following instruc
 
 ### Installing on Kali Linux
 
-* Install Recon-ng
+1. Install Recon-ng
     * `apt-get update && apt-get install recon-ng`
 
 Note: Kali repositories may not be updated to the latest version.
 
 ### Installing from Source
 
-* Clone the Recon-ng repository.
+1. Clone the Recon-ng repository.
     * `git clone https://github.com/lanmaster53/recon-ng.git`
-* Change into the Recon-ng directory.
+2. Change into the Recon-ng directory.
     * `cd recon-ng`
-* Install dependencies.
+3. Install dependencies.
     * `pip install -r REQUIREMENTS`
-* Launch Recon-ng.
+4. Launch Recon-ng.
     * `./recon-ng`
-* Use the "-h" switch for information on runtime options.
+5. Use the "-h" switch for information on runtime options.
     * `./recon-ng -h`
-* Read the [Features page](Features) to familiarize yourself with the interface.
+6. Read the [Features page](Features) to familiarize yourself with the interface.
+
+### Using Docker
+
+1. Install Docker Desktop.
+2. Ensure the `~/.recon-ng` directory exists on the host.
+3. Clone the Recon-ng repository.
+    * `git clone https://github.com/lanmaster53/recon-ng.git`
+4. Change into the Recon-ng directory.
+    * `cd recon-ng`
+5. Build the Docker image.
+    * `docker build -t recon-ng .`
+6. Run Recon-ng.
+    * `docker run --rm -it -p 5000:5000 -v $(pwd):/recon-ng -v ~/.recon-ng:/root/.recon-ng --entrypoint "./recon-ng" recon-ng`
+        * `-rm` removes the container when it exits.
+        * `-it` makes the container interactive.
+        * `-p` binds a local and container port.
+        * `-v` mounts a couple necessary volumes (the source code and the recon-ng home folder).
+        * `--entrypoint` indicates the command to run. Change this to run other things like `recon-cli`, `/bin/sh`, etc.
+        * `recon-ng` the image to use.
+
+The above command supports everything in Recon-ng except running tasks via the web API. All other API calls will work, but attempting to run a task requires Redis, which is not included in the Recon-ng Docker image. Use Docker Compose to launch all of the required containers (Recon-ng, Redis, and worker) for the full Recon-API experience.
+
+* `docker-compose up -d --build`
+
+When done using Recon-API, clean up the Docker environment with the following command:
+
+* `docker-compose down`
+
+To debug within one of the Docker Compose services (Recon-web example):
+
+* `docker-compose run -p 5000:5000 <service_name> python3 -m pdb recon-web`
+
+To troubleshoot within one of the Docker Compose services:
+
+* `docker-compose run <service_name> /bin/sh`
 
 ## Help
 
