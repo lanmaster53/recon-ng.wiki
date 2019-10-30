@@ -83,7 +83,7 @@ Note: Kali repositories may not be updated to the latest version.
 4. Change into the Recon-ng directory.
     * `cd recon-ng`
 5. Build the Docker image.
-    * `docker build -t recon-ng .`
+    * `docker build --rm -t recon-ng .`
 6. Run Recon-ng.
     * `docker run --rm -it -p 5000:5000 -v $(pwd):/recon-ng -v ~/.recon-ng:/root/.recon-ng --entrypoint "./recon-ng" recon-ng`
         * `-rm` removes the container when it exits.
