@@ -77,6 +77,17 @@ To install module dependencies when installing from source:
     * e.g. `pip install lxml`
 4. Launch Recon-ng.
 
+#### Updating from Source
+
+To update Recon-ng when installing from source:
+
+1. Change into the Recon-ng directory.
+2. Pull the latest changes to the Recon-ng repository.
+    * `git pull`
+3. Update dependencies.
+    * `pip install --upgrade -r REQUIREMENTS`
+4. Launch Recon-ng.
+
 ### Using Docker
 
 1. Install Docker Desktop.
@@ -120,6 +131,21 @@ To install dependencies when using Docker:
 2. Exit Recon-ng.
 3. Edit the `REQUIREMENTS` file in the root of the Recon-ng repository.
 4. Add the dependency names to the bottom of the list of current dependencies.
+5. Rebuild the Docker image.
+    * `docker build --rm -t recon-ng .`
+6. Run Recon-ng.
+
+#### Updating the Docker Image
+
+To update Recon-ng when using Docker:
+
+1. Change into the Recon-ng directory.
+2. Stash any changes to the `REQUIREMENTS` file for module dependencies.
+    * `git stash`
+3. Pull the latest changes to the Recon-ng repository.
+    * `git pull`
+4. Merge the stashed changes with the updated `REQUIREMENTS` file.
+    * `git stash pop`
 5. Rebuild the Docker image.
     * `docker build --rm -t recon-ng .`
 6. Run Recon-ng.
