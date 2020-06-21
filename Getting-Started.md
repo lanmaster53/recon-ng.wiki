@@ -67,6 +67,8 @@ All 3rd party dependencies must be installed prior to use. The following instruc
     * `./recon-ng -h`
 6. Read the [Features page](Features) to familiarize yourself with the interface.
 
+NOTE: The Recon-web API (Recon-API) is not fully functional when installing from source. See the [Using Docker](#using-docker) section below for the full Recon-API experience.
+
 #### Module Dependencies and Source
 
 To install module dependencies when installing from source:
@@ -107,6 +109,8 @@ To update Recon-ng when installing from source:
         * `--entrypoint` indicates the command to run. Change this to run other things like `recon-web`, `recon-cli`, `/bin/sh`, etc.
         * `recon-ng` the image to use.
 
+When using the above command to launch Recon-web (`--entrypoint "./recon-web"`), ` --host 0.0.0.0` must be appended to the end of the command or the application will not be accessible from the host machine.
+
 The above command supports everything in Recon-ng except running tasks via the Recon-web API (Recon-API). All other API calls will work, but attempting to run a task requires Redis, which is not included in the Recon-ng Docker image. Use Docker Compose to launch all of the required containers (Recon-ng, Redis, and worker) for the full Recon-API experience.
 
 * `docker-compose up -d --build`
@@ -114,14 +118,6 @@ The above command supports everything in Recon-ng except running tasks via the R
 When done using Recon-API, clean up the Docker environment with the following command:
 
 * `docker-compose down`
-
-To debug within one of the Docker Compose services (Recon-web example):
-
-* `docker-compose run -p 5000:5000 <service_name> python3 -m pdb recon-web`
-
-To troubleshoot within one of the Docker Compose services:
-
-* `docker-compose run <service_name> /bin/sh`
 
 #### Module Dependencies and Docker
 
@@ -149,6 +145,16 @@ To update Recon-ng when using Docker:
 5. Rebuild the Docker image.
     * `docker build --rm -t recon-ng .`
 6. Run Recon-ng.
+
+#### Troubleshooting with Docker Compose
+
+To debug within one of the Docker Compose services (Recon-web example):
+
+* `docker-compose run -p 5000:5000 <service_name> python3 -m pdb recon-web`
+
+To troubleshoot within one of the Docker Compose services:
+
+* `docker-compose run <service_name> /bin/sh`
 
 ## Help
 
