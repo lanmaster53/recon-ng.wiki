@@ -53,13 +53,6 @@ Recon-ng requires Python 3.6+. The below installation instructions for source in
 
 All 3rd party dependencies must be installed prior to use. The following instructions only install dependencies for the framework core. Modules may have additional dependencies that must be met. Due to the open nature of the marketplace, module dependencies are not installed by the framework. While modules are reviewed prior to acceptance into the marketplace, users are responsible for anything that happens as a result of installing and using the modules and their dependencies. See the [Module Marketplace section](Features#Module-Marketplace) of the Features page for more information.
 
-### Installing on Kali Linux
-
-1. Install Recon-ng
-    * `apt-get update && apt-get install recon-ng`
-
-Note: Kali repositories may not be updated to the latest version.
-
 ### Installing from Source
 
 1. Clone the Recon-ng repository.
@@ -73,6 +66,16 @@ Note: Kali repositories may not be updated to the latest version.
 5. Use the "-h" switch for information on runtime options.
     * `./recon-ng -h`
 6. Read the [Features page](Features) to familiarize yourself with the interface.
+
+#### Module Dependencies and Source
+
+To install module dependencies when installing from source:
+
+1. Note dependency names from the Recon-ng marketplace.
+2. Exit Recon-ng.
+3. Install the dependencies using `pip`.
+    * e.g. `pip install lxml`
+4. Launch Recon-ng.
 
 ### Using Docker
 
@@ -90,10 +93,10 @@ Note: Kali repositories may not be updated to the latest version.
         * `-it` makes the container interactive.
         * `-p` binds a local and container port.
         * `-v` mounts a couple necessary volumes (the source code and the recon-ng home folder).
-        * `--entrypoint` indicates the command to run. Change this to run other things like `recon-cli`, `/bin/sh`, etc.
+        * `--entrypoint` indicates the command to run. Change this to run other things like `recon-web`, `recon-cli`, `/bin/sh`, etc.
         * `recon-ng` the image to use.
 
-The above command supports everything in Recon-ng except running tasks via the web API. All other API calls will work, but attempting to run a task requires Redis, which is not included in the Recon-ng Docker image. Use Docker Compose to launch all of the required containers (Recon-ng, Redis, and worker) for the full Recon-API experience.
+The above command supports everything in Recon-ng except running tasks via the Recon-web API (Recon-API). All other API calls will work, but attempting to run a task requires Redis, which is not included in the Recon-ng Docker image. Use Docker Compose to launch all of the required containers (Recon-ng, Redis, and worker) for the full Recon-API experience.
 
 * `docker-compose up -d --build`
 
@@ -108,6 +111,18 @@ To debug within one of the Docker Compose services (Recon-web example):
 To troubleshoot within one of the Docker Compose services:
 
 * `docker-compose run <service_name> /bin/sh`
+
+#### Module Dependencies and Docker
+
+To install dependencies when using Docker:
+
+1. Note dependency names from the Recon-ng marketplace.
+2. Exit Recon-ng.
+3. Edit the `REQUIREMENTS` file in the root of the Recon-ng repository.
+4. Add the dependency names to the bottom of the list of current dependencies.
+5. Rebuild the Docker image.
+    * `docker build --rm -t recon-ng .`
+6. Run Recon-ng.
 
 ## Help
 
